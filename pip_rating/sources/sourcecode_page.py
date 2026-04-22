@@ -112,30 +112,8 @@ class SourcecodePage(SourceBase):
         super().__init__(package.name)
 
     def get_cache_data(self) -> SourcecodeCacheDict:
-        project_urls = self.package.pypi.package["info"].get("project_urls") or {}
-        content = ""
-        for url in project_urls.values():
-            github_match = re.match(GITHUB_REPOSITORY_URL, url)
-            if github_match:
-                content = get_github_readme(
-                    github_match.group(1), github_match.group(2)
-                )
-                break
-        package_in_readme = search_in_readme(content, self.package.name)
-        return {
-            "package_name": self.package_name,
-            "updated_at": datetime.datetime.now().isoformat(),
-            "source": "github",
-            "sourcecode": {
-                "package_in_readme": package_in_readme,
-                "readme_content": content,
-            },
-        }
+        pass
 
     @cached_property
     def package_in_readme(self) -> Optional[bool]:
-        if not self.is_cache_expired:
-            cache = self.get_from_cache()
-        else:
-            cache = self.save_to_cache()
-        return cache["sourcecode"]["package_in_readme"]
+        pass

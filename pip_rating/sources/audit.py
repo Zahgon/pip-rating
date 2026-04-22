@@ -46,34 +46,15 @@ class Audit(SourceBase):
 
     @property
     def cache_file(self) -> Path:
-        return (
-            self.cache_dir
-            / f"{self.package_name}_{sha1(self.version.encode('utf-8')).hexdigest()}.json"
-        )
+        pass
 
     @cached_property
     def vulnerabilities(self) -> List[Vulnerability]:
-        if not self.is_cache_expired:
-            cache = self.get_from_cache()
-        else:
-            cache = self.save_to_cache()
-        return cache["vulnerabilities"]
+        pass
 
     @cached_property
     def is_vulnerable(self) -> bool:
-        return bool(self.vulnerabilities)
+        pass
 
     def get_cache_data(self) -> dict:
-        dependency = ResolvedDependency(self.package_name, Version(self.version))
-        vulnerabilities = vulns_to_dict(PyPIService().query(dependency)[1])
-        vulnerability_ids = [vuln["id"] for vuln in vulnerabilities]
-        osv_vulnerabilities = vulns_to_dict(OsvService().query(dependency)[1])
-        for vuln in osv_vulnerabilities:
-            if vuln["id"] not in vulnerability_ids:
-                vulnerabilities.append(vuln)
-        return {
-            "package_name": self.package_name,
-            "version": self.version,
-            "updated_at": datetime.datetime.now().isoformat(),
-            "vulnerabilities": vulnerabilities,
-        }
+        pass

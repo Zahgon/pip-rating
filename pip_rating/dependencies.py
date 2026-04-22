@@ -31,9 +31,7 @@ class DependenciesVersionSolver(VersionSolver):
         super().__init__(source, threads=threads)
 
     def _propagate(self, package: PipgripPackage):  # type: (Hashable) -> None
-        if package.name != "_root_":
-            self.results.processing_package(package)
-        return super()._propagate(package)
+        pass
 
 
 class Dependencies:
@@ -73,43 +71,19 @@ class Dependencies:
     @cached_property
     def package_source(self) -> PackageSource:
         """Describe requirements, and discover dependencies on demand."""
-        return PackageSource(
-            cache_dir=self.cache_dir,
-            index_url=self.index_url,
-            extra_index_url=self.extra_index_url,
-            pre=self.pre,
-        )
+        pass
 
     @cached_property
     def version_solution(self) -> Union[SolverResult, PartialSolution]:
         """Get the version solution for the packages. The version solver that finds a
         set of package versions that satisfy the root package's dependencies.
         """
-        solver = DependenciesVersionSolver(
-            self.results, self.package_source, threads=version_resolver_threads
-        )
-        for root_dependency in self.req_file:
-            self.package_source.root_dep(root_dependency)
-        try:
-            return solver.solve()
-        except RuntimeError as e:
-            if "Failed to download/build wheel" not in str(e):
-                # only continue handling expected RuntimeErrors
-                raise
-            return solver.solution
+        pass
 
     @cached_property
     def dependencies_tree(self) -> Node:
         """Get the dependencies tree."""
-        decision_packages = {}
-        for package, version in self.version_solution.decisions.items():
-            if package == PipgripPackage.root():
-                continue
-            decision_packages[package] = version
-        tree_root, packages_tree_dict, packages_flat = build_tree(
-            self.package_source, decision_packages
-        )
-        return tree_root
+        pass
 
     def add_node_package(self, node: Node) -> Optional[Package]:
         """Add the package as a node to the packages' dict."""
@@ -127,10 +101,7 @@ class Dependencies:
 
     @cached_property
     def total_size(self):
-        return sum(
-            sum([node.size for node in package.nodes])
-            for package in self.packages.values()
-        )
+        pass
 
     def get_global_rating_score(self):
         final_global_rating_score = None

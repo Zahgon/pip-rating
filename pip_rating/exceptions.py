@@ -40,24 +40,6 @@ class RequirementsRatingMissingReqFile(RequirementsRatingError):
 
 def catch(fn):
     def wrap(*args, **kwargs):
-        console = Console(stderr=True)
-        try:
-            fn(*args, **kwargs)
-        except RequirementsRatingMissingReqFile as e:
-            command = sys.argv[0].split("/")[-1]
-            console.print(
-                ":exclamation:  Requirements file not found in [bold orange1]{}[/bold orange1]".format(
-                    e.directory
-                )
-            )
-            console.print(
-                ":information:  You can specify the requirements file using "
-                f'"[bold]{command} analyze-file --req-file [grey53]<requirements_file>[/grey53][/bold]"',
-                highlight=False,
-            )
-            sys.exit(e.exit_code)
-        except RequirementsRatingError as e:
-            console.print("[Error] pip-rating Exception:\n{}\n".format(e))
-            sys.exit(e.exit_code)
+        pass
 
     return wrap

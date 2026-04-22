@@ -73,46 +73,31 @@ class Pypi(SourceBase):
     source_name = "pypi"
 
     def get_cache_data(self) -> dict:
-        return {
-            "package_name": self.package_name,
-            "updated_at": datetime.datetime.now().isoformat(),
-            "package": dict(self.get_package()),
-        }
+        pass
 
     @cached_property
     def package(self) -> PypiPackage:
-        if not self.is_cache_expired:
-            cache = self.get_from_cache()
-        else:
-            cache = self.save_to_cache()
-        return cache["package"]
+        pass
 
     @cached_property
     def uploads(self) -> List[PypiPackageReleaseUpload]:
-        uploads = chain(*list(self.package["releases"].values()))
-        return sorted(uploads, key=lambda upload: upload.get("upload_time_iso_8601"))
+        pass
 
     @property
     def latest_upload(self) -> Optional[PypiPackageReleaseUpload]:
-        return self.uploads[-1] if self.uploads else None
+        pass
 
     @property
     def first_upload(self) -> Optional[PypiPackageReleaseUpload]:
-        return self.uploads[0] if self.uploads else None
+        pass
 
     @property
     def latest_upload_iso_dt(self) -> Optional[str]:
-        if self.latest_upload:
-            return self.latest_upload["upload_time_iso_8601"]
-        return None
+        pass
 
     @property
     def first_upload_iso_dt(self) -> Optional[str]:
-        if self.first_upload:
-            return self.first_upload["upload_time_iso_8601"]
-        return None
+        pass
 
     def get_package(self) -> PypiPackage:
-        with requests.get(URL.format(package_name=self.package_name)) as response:
-            response.raise_for_status()
-            return response.json()
+        pass

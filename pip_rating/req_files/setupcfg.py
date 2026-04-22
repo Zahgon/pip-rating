@@ -27,5 +27,4 @@ class SetupcfgReqFile(ReqFileBase):
 
     def get_dependencies(self) -> List[str]:
         """Get the dependencies from the setup.cfg file."""
-        configuration = read_configuration(self.path)
-        return configuration.get("options", {}).get("install_requires") or []
+        pass

@@ -27,5 +27,4 @@ class PipfileReqFile(ReqFileBase):
 
     def get_dependencies(self) -> List[str]:
         """Get the dependencies from the Pipfile file."""
-        pipfile = Pipfile.load(self.path)
-        return [f"{name}{ver}" for name, ver in pipfile.data["default"].items()]
+        pass
