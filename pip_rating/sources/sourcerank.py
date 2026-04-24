@@ -65,39 +65,15 @@ class SourceRank(SourceBase):
         super().__init__(package.name)
 
     def get_cache_data(self) -> dict:
-        return {
-            "package_name": self.package_name,
-            "updated_at": datetime.datetime.now().isoformat(),
-            "breakdown": dict(self.get_breakdown()),
-        }
+        pass
 
     @cached_property
     def breakdown(self) -> SourceRankBreakdown:
-        if not self.is_cache_expired:
-            cache = self.get_from_cache()
-        else:
-            cache = self.save_to_cache()
-        return cache["breakdown"]
+        pass
 
     def request(self) -> bytes:
         """Request the sourcerank page and return the content"""
-        with requests.get(
-            SOURCERANK_URL.format(package_name=self.package.real_name)
-        ) as response:
-            try:
-                response.raise_for_status()
-            except RequestException as e:
-                if e.response is not None and e.response.status_code == 429:
-                    self.package.dependencies.results.progress_console.print(
-                        f"Reached request limit for Sourcerank, waiting {RETRY_WAIT} seconds"
-                    )
-                    time.sleep(RETRY_WAIT)
-                    return self.request()
-            return response.content
+        pass
 
     def get_breakdown(self) -> Iterator[Tuple[str, int]]:
-        soup = BeautifulSoup(self.request(), "html.parser")
-        for item in soup.find_all("li", "list-group-item"):
-            stripped_strings = list(item.stripped_strings)
-            if stripped_strings[1] in BREAKDOWN_MAPPING:
-                yield BREAKDOWN_MAPPING[stripped_strings[1]], int(stripped_strings[0])
+        pass

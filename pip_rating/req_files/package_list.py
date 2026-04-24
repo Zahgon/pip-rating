@@ -13,7 +13,7 @@ class PackageList(ReqFileBase):
 
     def get_dependencies(self) -> List[str]:
         """Get the dependencies."""
-        return self
+        pass
 
     @classmethod
     def find_in_directory(cls, directory: Union[str, Path]) -> Optional["ReqFileBase"]:

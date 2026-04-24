@@ -110,11 +110,7 @@ PIP_RATING_BADGE_STYLE = os.environ.get(
 
 def get_luminance(hex_color: str) -> float:
     """Get the luminance of a color as float."""
-    color = hex_color[1:]
-    hex_red = int(color[0:2], base=16)
-    hex_green = int(color[2:4], base=16)
-    hex_blue = int(color[4:6], base=16)
-    return hex_red * 0.2126 + hex_green * 0.7152 + hex_blue * 0.0722
+    pass
 
 
 def colorize_score(score: Union["ScoreBase", int]) -> str:
@@ -243,13 +239,10 @@ class Results:
 
     @property
     def status(self) -> Optional[Status]:
-        if not self._status:
-            self._status = self.progress_console.status("[bold green]Waiting...")
-            self._status.start()
-        return self._status
+        pass
 
     def processing_package(self, package: Any):
-        self.status.update(f"Processing package [bold green]{package}[/bold green]...")
+        pass
 
     def analizing_package(self, package: str, total: int):
         if self._status:
@@ -290,116 +283,22 @@ class Results:
         :param dependencies: Dependencies
         :param format_name: Format name. Choices: FORMATS
         """
-        if format_name == "text":
-            self.show_packages_results(dependencies)
-        elif format_name == "tree":
-            self.show_tree_results(dependencies)
-        elif format_name == "json":
-            self.show_json_results(dependencies)
-        elif format_name == "only-rating":
-            self.show_only_rating_results(dependencies)
-        elif format_name == "badge":
-            self.show_badge_results(dependencies)
-        else:
-            raise ValueError(f"Format name must be one of {', '.join(FORMATS)}")
+        pass
 
     def show_packages_results(self, dependencies: "Dependencies"):
-        global_rating_score = self.get_global_rating_score(dependencies)
-        for package in dependencies.packages.values():
-            if package.name not in dependencies.req_file:
-                continue
-            package_global_rating_score = package.rating.get_global_rating_score()
-            package_global_rating_score_letter = colorize_rating(
-                package_global_rating_score
-            )
-            rating_score_letter = colorize_rating(package.rating.get_rating_score())
-            vulnerabilities = []
-            if not package_global_rating_score:
-                vulnerabilities = package.rating.get_vulnerabilities()
-            if (
-                vulnerabilities
-                or package_global_rating_score_letter >= rating_score_letter
-            ):
-                print_score = f"{package_global_rating_score_letter}"
-            else:
-                print_score = (
-                    f"{rating_score_letter} -> {package_global_rating_score_letter}"
-                )
-            self.results_console.print(
-                f":package: Package [bold blue]{package.name}[/bold blue]: "
-                + print_score
-            )
-            for key, value in package.rating.breakdown_scores:
-                key = (
-                    key.split(".")[-1]
-                    .replace("iso_dt", "")
-                    .replace("_", " ")
-                    .capitalize()
-                )
-                self.results_console.print(
-                    f"  :black_medium-small_square: {key}: {colorize_score(value)}"
-                )
-            if package_global_rating_score < package.rating.rating_score:
-                low_rating_dependences = [
-                    f"{pkg.name} ({colorize_rating(score)})"
-                    for pkg, score in package.rating.descendant_rating_scores
-                    if colorize_rating(score) < rating_score_letter
-                ]
-                self.results_console.print(
-                    f"  :arrow_lower_right: Low rating dependencies: {', '.join(low_rating_dependences)}"
-                )
-            if vulnerabilities:
-                self.results_console.print(
-                    f"  :biohazard: Vulnerabilities found: [bold grey53]"
-                    f"{', '.join([vuln['id'] for vuln in vulnerabilities])}[/bold grey53]"
-                )
-            self.results_console.print("")
-        self.results_console.print("")
-        table = Table(show_header=False)
-        table.add_row(f"Global rating score: {colorize_rating(global_rating_score)}")
-        self.results_console.print(table)
+        pass
 
     def show_tree_results(self, dependencies: "Dependencies"):
-        global_rating_score = self.get_global_rating_score(dependencies)
-        req_file_name = (
-            str(dependencies.req_file) if dependencies.req_file else "Packages list"
-        )
-        tree = Tree(
-            f"[bold]{req_file_name} ({colorize_rating(global_rating_score)})[/bold]"
-        )
-        for package in dependencies.packages.values():
-            if package.name not in dependencies.req_file:
-                continue
-            add_tree_node(dependencies, tree, package)
-        self.results_console.print(tree)
+        pass
 
     def get_json_results(self, dependencies: "Dependencies"):
-        global_rating_score = self.get_global_rating_score(dependencies)
-        packages = [
-            package
-            for package in dependencies.packages.values()
-            if package.name in dependencies.req_file
-        ]
-        return {
-            "requirements": dependencies.req_file,
-            "updated_at": datetime.datetime.now().isoformat(),
-            "schema_version": __version__,
-            "global_rating_letter": colorize_rating(global_rating_score).letter,
-            "global_rating_score": global_rating_score,
-            "packages": [package.as_json() for package in packages],
-        }
+        pass
 
     def show_json_results(self, dependencies: "Dependencies"):
-        results = self.get_json_results(dependencies)
-        if self.to_file:
-            with open(self.to_file, "w") as file:
-                json.dump(results, file, indent=4, sort_keys=False)
-        else:
-            print(json.dumps(results, indent=4, sort_keys=False))
+        pass
 
     def show_only_rating_results(self, dependencies: "Dependencies"):
-        global_rating_score = self.get_global_rating_score(dependencies)
-        self.results_console.print(f"{colorize_rating(global_rating_score)}")
+        pass
 
     def show_badge_results(self, dependencies: "Dependencies") -> None:
         """Show the badge depending on the global rating score.
@@ -407,23 +306,4 @@ class Results:
 
         :param dependencies: Dependencies
         """
-        letter = colorize_rating(self.get_global_rating_score(dependencies)).letter
-        badge = PIP_RATING_BADGES.get(
-            PIP_RATING_BADGE_STYLE, PIP_RATING_BADGE_DEFAULT_STYLE
-        )
-        badge_color = PIP_RATING_BADGE_COLORS[letter]
-        luminance = get_luminance(badge_color)
-        if luminance < 180:
-            color = "fff"
-            shcolor = "#010101"
-        else:
-            color = "#333"
-            shcolor = "#ccc"
-        self.results_console.print(
-            badge.format(
-                letter=letter,
-                bgcolor=badge_color,
-                color=color,
-                shcolor=shcolor,
-            )
-        )
+        pass

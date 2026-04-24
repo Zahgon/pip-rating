@@ -71,21 +71,4 @@ class PyprojectReqFile(ReqFileBase):
 
     def get_dependencies(self) -> List[str]:
         """Get the dependencies from the pyproject.toml file."""
-        with open(str(self.path), "rb") as file:
-            data = tomllib.load(file)
-        sentinel = object()
-        project_dependencies = data.get("project", {}).get("dependencies") or sentinel
-        if project_dependencies is not sentinel:
-            return project_dependencies
-        poetry_dependencies = (
-            data.get("tool", {}).get("poetry", {}).get("dependencies", {}) or sentinel
-        )
-        if poetry_dependencies is not sentinel:
-            return [
-                f"{name}{poetry_version(version)}"
-                for name, version in poetry_dependencies.items()
-                if name != "python"
-            ]
-        raise RequirementsRatingParseError(
-            f"Dependencies not found in the file '{self.path}'."
-        )
+        pass

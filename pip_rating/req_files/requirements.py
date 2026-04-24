@@ -48,10 +48,4 @@ class RequirementsReqFile(ReqFileBase):
 
     def get_dependencies(self) -> List[str]:
         """Get the dependencies from the requirements file."""
-        lines = []
-        with open(str(self.path)) as f:
-            for line in f:
-                line = re.sub(COMMENT_REGEX, "", line).strip()
-                if line:
-                    lines.append(line)
-        return lines
+        pass

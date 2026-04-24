@@ -112,10 +112,7 @@ class BreakdownBase:
     def get_breakdown_value(
         self, package_rating: "PackageRating"
     ) -> Union[int, bool, str]:
-        value = package_rating.params
-        for subkey in self.breakdown_key.split("."):
-            value = value[subkey]
-        return value
+        pass
 
 
 class PackageBreakdown(BreakdownBase):
@@ -124,14 +121,7 @@ class PackageBreakdown(BreakdownBase):
         self._score = score
 
     def get_score(self, package_rating: "PackageRating") -> ScoreValue:
-        value = self.get_breakdown_value(package_rating)
-        if value and self._score:
-            return ScoreValue(self._score)
-        if not value and self._score:
-            return ScoreValue(0)  # the default is 0
-        if isinstance(value, bool):
-            raise ValueError("Cannot calculate score for boolean value")
-        return ScoreValue(value)
+        pass
 
 
 class DateBreakdown(BreakdownBase):
@@ -144,23 +134,7 @@ class DateBreakdown(BreakdownBase):
         self.logger = logging.getLogger(__name__)
 
     def get_score(self, package_rating: "PackageRating") -> ScoreValue:
-        iso_dt = self.get_breakdown_value(package_rating)
-        if not iso_dt:
-            return ScoreValue(0)
-        try:
-            dt = parse_iso_datetime(iso_dt)
-        except ValueError:
-            self.logger.warning(
-                "Invalid datetime received for package %s: %s",
-                package_rating.package.name,
-                iso_dt,
-            )
-            return ScoreValue(0)
-        dt_delta = datetime.datetime.now(datetime.timezone.utc) - dt
-        for delta, score in self.scores.items():
-            if dt_delta < delta:
-                return ScoreValue(score)
-        return ScoreValue(self.default)
+        pass
 
 
 class NullBoolBreakdown(BreakdownBase):
@@ -169,8 +143,7 @@ class NullBoolBreakdown(BreakdownBase):
         self.scores = scores
 
     def get_score(self, package_rating: "PackageRating") -> ScoreBase:
-        value = self.get_breakdown_value(package_rating)
-        return self.scores[value]
+        pass
 
 
 BREAKDOWN_SCORES = [
@@ -237,74 +210,35 @@ class PackageRating:
 
     @property
     def is_cache_expired(self) -> bool:
-        return (
-            not self.cache_path.exists()
-            or self.cache_path.stat().st_mtime
-            < (datetime.datetime.now() - MAX_CACHE_AGE).timestamp()
-        )
+        pass
 
     @property
     def cache_path(self) -> Path:
-        return RATING_CACHE_DIR / f"{self.package.name}.json"
+        pass
 
     def get_from_cache(self) -> Optional[PackageRatingCache]:
-        with open(self.cache_path) as file:
-            data = json.load(file)
-        if data["schema_version"] != __version__:
-            return None
-        return data
+        pass
 
     def save_to_cache(self) -> PackageRatingCache:
-        cache = {
-            "package_name": self.package.name,
-            "updated_at": datetime.datetime.now().isoformat(),
-            "schema_version": __version__,
-            "params": self.get_params_from_package(),
-        }
-        os.makedirs(str(self.cache_path.parent), exist_ok=True)
-        with open(str(self.cache_path), "w") as file:
-            json.dump(cache, file)
-        return cache
+        pass
 
     def get_params_from_cache(self) -> PackageRatingParams:
-        cache = self.get_from_cache()
-        if cache is None:
-            cache = self.save_to_cache()
-        return cache["params"]
+        pass
 
     def get_params_from_package(self) -> PackageRatingParams:
-        return {
-            "sourcerank_breakdown": self.package.sourcerank.breakdown,
-            "pypi_package": {
-                "latest_upload_iso_dt": self.package.pypi.latest_upload_iso_dt,
-                "first_upload_iso_dt": self.package.pypi.first_upload_iso_dt,
-            },
-            "sourcecode_page": {
-                "package_in_readme": self.package.sourcecode_page.package_in_readme,
-            },
-        }
+        pass
 
     @cached_property
     def breakdown_scores(self) -> List[Tuple[str, ScoreBase]]:
-        return [
-            (breakdown.breakdown_key, breakdown.get_score(self))
-            for breakdown in BREAKDOWN_SCORES
-        ]
+        pass
 
     @cached_property
     def descendant_rating_scores(self) -> List[Tuple["Package", int]]:
-        return [
-            (package, package.rating.get_rating_score(self.package))
-            for package in self.package.get_descendant_packages()
-        ]
+        pass
 
     @cached_property
     def rating_score(self):
-        scores = dict(self.breakdown_scores).values()
-        value = ScoreValue(0)
-        for score in scores:
-            value += score
-        return int(value)
+        pass
 
     @cache
     def get_vulnerabilities(
@@ -337,9 +271,4 @@ class PackageRating:
         )
 
     def as_json(self, from_package: Optional["Package"] = None) -> PackageRatingJson:
-        return {
-            "rating_score": self.get_rating_score(from_package),
-            "global_rating_score": self.get_global_rating_score(from_package),
-            "vulnerabilities": self.get_vulnerabilities(from_package),
-            "params": self.params,
-        }
+        pass
